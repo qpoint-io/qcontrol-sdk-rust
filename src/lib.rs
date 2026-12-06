@@ -140,8 +140,8 @@ pub use file::{
 // Re-export exec module types at top level for convenience
 pub use exec::{
     ExecAction, ExecContext, ExecEvent, ExecExitFn, ExecFn, ExecPattern, ExecResult, ExecRwConfig,
-    ExecSession, ExecSessionBuilder, ExecStderrFn, ExecStdinFn, ExecStdoutFn, ExecTransformFn,
-    ExitEvent, StderrEvent, StdinEvent, StdoutEvent,
+    ExecSession, ExecSessionBuilder, ExecStartEvent, ExecStartFn, ExecStderrFn, ExecStdinFn,
+    ExecStdoutFn, ExecTransformFn, ExitEvent, StderrEvent, StdinEvent, StdoutEvent,
 };
 
 // Re-export netstat event types at top level for convenience
@@ -192,8 +192,9 @@ pub mod prelude {
     // Exec types
     pub use crate::exec::{
         ExecAction, ExecContext, ExecEvent, ExecExitFn, ExecFn, ExecPattern, ExecResult,
-        ExecRwConfig, ExecSession, ExecSessionBuilder, ExecStderrFn, ExecStdinFn, ExecStdoutFn,
-        ExecTransformFn, ExitEvent, StderrEvent, StdinEvent, StdoutEvent,
+        ExecRwConfig, ExecSession, ExecSessionBuilder, ExecStartEvent, ExecStartFn, ExecStderrFn,
+        ExecStdinFn, ExecStdoutFn, ExecTransformFn, ExitEvent, StderrEvent, StdinEvent,
+        StdoutEvent,
     };
 
     // Net types

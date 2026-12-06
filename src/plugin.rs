@@ -3,7 +3,7 @@
 //! Provides a builder pattern for configuring plugins and the `export_plugin!`
 //! macro for generating the required C ABI exports.
 
-use crate::exec::{ExecExitFn, ExecFn, ExecStderrFn, ExecStdinFn, ExecStdoutFn};
+use crate::exec::{ExecExitFn, ExecFn, ExecStartFn, ExecStderrFn, ExecStdinFn, ExecStdoutFn};
 use crate::ffi::qcontrol_string_view_t;
 use crate::file::{FileCloseFn, FileOpFn, FileOpenFn, FileReadFn, FileWriteFn};
 use crate::http::{
@@ -179,6 +179,7 @@ pub struct PluginBuilder {
     on_file_op: Option<FileOpFn>,
     // Exec callbacks
     on_exec: Option<ExecFn>,
+    on_exec_start: Option<ExecStartFn>,
     on_exec_stdin: Option<ExecStdinFn>,
     on_exec_stdout: Option<ExecStdoutFn>,
     on_exec_stderr: Option<ExecStderrFn>,
@@ -232,6 +233,7 @@ impl PluginBuilder {
             on_file_op: None,
             // Exec
             on_exec: None,
+            on_exec_start: None,
             on_exec_stdin: None,
             on_exec_stdout: None,
             on_exec_stderr: None,
@@ -340,6 +342,14 @@ impl PluginBuilder {
     /// Called before exec syscall executes.
     pub const fn on_exec(mut self, f: ExecFn) -> Self {
         self.on_exec = Some(f);
+        self
+    }
+
+    /// Set the exec start callback.
+    ///
+    /// Called once a tracked child spawns and receives its OS process ID.
+    pub const fn on_exec_start(mut self, f: ExecStartFn) -> Self {
+        self.on_exec_start = Some(f);
         self
     }
 
@@ -658,6 +668,11 @@ impl PluginBuilder {
     /// Get the exec callback.
     pub const fn get_on_exec(&self) -> Option<ExecFn> {
         self.on_exec
+    }
+
+    /// Get the exec start callback.
+    pub const fn get_on_exec_start(&self) -> Option<ExecStartFn> {
+        self.on_exec_start
     }
 
     /// Get the exec stdin callback.
@@ -1053,6 +1068,25 @@ macro_rules! export_plugin {
                         errno_val: 0,
                     },
                 }
+            }
+        }
+
+        extern "C" fn __qcontrol_exec_start_wrapper(
+            state: *mut std::ffi::c_void,
+            event: *mut $crate::ffi::qcontrol_exec_start_event_t,
+        ) {
+            let builder = get_builder();
+            if let Some(f) = builder.get_on_exec_start() {
+                let file_state = if state.is_null() {
+                    $crate::PluginState::empty()
+                } else {
+                    unsafe {
+                        let session_state = &*(state as *const $crate::exec::SessionState);
+                        session_state.as_file_state()
+                    }
+                };
+                let ev = unsafe { $crate::exec::ExecStartEvent::from_raw(event) };
+                f(file_state, &ev);
             }
         }
 
@@ -1995,6 +2029,11 @@ macro_rules! export_plugin {
                 },
                 on_config: if __QCONTROL_BUILDER.get_on_config().is_some() {
                     Some(__qcontrol_config_wrapper)
+                } else {
+                    None
+                },
+                on_exec_start: if __QCONTROL_BUILDER.get_on_exec_start().is_some() {
+                    Some(__qcontrol_exec_start_wrapper)
                 } else {
                     None
                 },

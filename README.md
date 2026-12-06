@@ -225,6 +225,7 @@ The `FileState` parameter provides access to your custom state returned from `on
 | `result()` | `i32` | Result fd on success, negative errno on failure |
 | `succeeded()` | `bool` | Whether open succeeded |
 | `fd()` | `Option<i32>` | File descriptor if succeeded |
+| `pid()` | `i32` | Originating process ID (0 if unknown) |
 
 **FileReadEvent** — passed to `on_file_read`:
 
@@ -267,6 +268,7 @@ The `FileState` parameter provides access to your custom state returned from `on
 | `at_flags()` | `i32` | `AT_*` flags or `0` |
 | `result()` | `i32` | Result (0 or negative errno) |
 | `succeeded()` | `bool` | Whether the operation succeeded |
+| `pid()` | `i32` | Originating process ID (0 if unknown) |
 
 ### Actions
 
@@ -438,6 +440,7 @@ let my_patterns = vec![
 | Callback | Signature | Phase | Purpose |
 |----------|-----------|-------|---------|
 | `on_exec` | `fn(&ExecEvent) -> ExecResult` | Before exec | Decide interception |
+| `on_exec_start` | `fn(PluginState, &ExecStartEvent)` | After spawn | Observe spawned child PID |
 | `on_exec_stdin` | `fn(PluginState, &StdinEvent) -> ExecAction` | Before stdin write | Observe or block |
 | `on_exec_stdout` | `fn(PluginState, &StdoutEvent) -> ExecAction` | After stdout read | Observe or block |
 | `on_exec_stderr` | `fn(PluginState, &StderrEvent) -> ExecAction` | After stderr read | Observe or block |
@@ -456,6 +459,13 @@ let my_patterns = vec![
 | `envc()` | `usize` | Environment variable count |
 | `envp()` | `impl Iterator<Item = &str>` | Iterator over env vars (KEY=VALUE) |
 | `cwd()` | `Option<&str>` | Working directory (if set) |
+| `pid()` | `i32` | Spawning process ID (0 if unknown) |
+
+**ExecStartEvent** — passed to `on_exec_start`:
+
+| Method | Return Type | Description |
+|--------|-------------|-------------|
+| `pid()` | `i32` | Newly spawned child process ID (0 if unknown) |
 
 **StdinEvent** — passed to `on_exec_stdin`:
 

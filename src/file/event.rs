@@ -6,6 +6,7 @@ use std::ffi::CStr;
 use std::path::Path;
 
 use crate::ffi;
+use crate::process::pid_to_i32;
 
 /// Event for file open operations.
 ///
@@ -81,6 +82,11 @@ impl<'a> FileOpenEvent<'a> {
         } else {
             None
         }
+    }
+
+    /// Get the originating process ID (0 if unknown).
+    pub fn pid(&self) -> i32 {
+        pid_to_i32(self.inner.pid)
     }
 }
 
@@ -349,5 +355,10 @@ impl<'a> FileOpEvent<'a> {
     /// Check whether the operation succeeded.
     pub fn succeeded(&self) -> bool {
         self.inner.result == 0
+    }
+
+    /// Get the originating process ID (0 if unknown).
+    pub fn pid(&self) -> i32 {
+        pid_to_i32(self.inner.pid)
     }
 }

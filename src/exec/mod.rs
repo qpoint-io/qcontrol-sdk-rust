@@ -14,7 +14,7 @@ mod session;
 // Re-export all public types
 pub use action::{ExecAction, ExecResult};
 pub use context::ExecContext;
-pub use event::{ExecEvent, ExitEvent, StderrEvent, StdinEvent, StdoutEvent};
+pub use event::{ExecEvent, ExecStartEvent, ExitEvent, StderrEvent, StdinEvent, StdoutEvent};
 pub use pattern::ExecPattern;
 pub use session::{ExecRwConfig, ExecSession, ExecSessionBuilder, ExecTransformFn, SessionState};
 
@@ -28,6 +28,11 @@ pub use crate::buffer::Buffer;
 ///
 /// Receives the exec event and returns an action determining how to handle the process.
 pub type ExecFn = fn(&ExecEvent) -> ExecResult;
+
+/// Callback type for post-spawn exec start events.
+///
+/// Receives the session state returned by `on_exec` and the child/parent PIDs.
+pub type ExecStartFn = fn(PluginState, &ExecStartEvent);
 
 /// Callback type for stdin events.
 ///

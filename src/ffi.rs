@@ -108,6 +108,8 @@ pub use bindings::qcontrol_exec_exit_event_t;
 pub use bindings::qcontrol_exec_pattern_t;
 pub use bindings::qcontrol_exec_rw_config_t;
 pub use bindings::qcontrol_exec_session_t;
+pub use bindings::qcontrol_exec_start_event_t;
+pub use bindings::qcontrol_exec_start_fn;
 pub use bindings::qcontrol_exec_stderr_event_t;
 pub use bindings::qcontrol_exec_stdin_event_t;
 pub use bindings::qcontrol_exec_stdout_event_t;

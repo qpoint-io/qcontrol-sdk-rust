@@ -5,6 +5,7 @@
 use std::ffi::CStr;
 
 use crate::ffi;
+use crate::process::pid_to_i32;
 
 /// Event for exec operations (execve, posix_spawn, etc.).
 ///
@@ -82,6 +83,32 @@ impl<'a> ExecEvent<'a> {
         } else {
             unsafe { CStr::from_ptr(self.inner.cwd).to_str().ok() }
         }
+    }
+
+    /// Get the calling process ID (0 if unknown).
+    pub fn pid(&self) -> i32 {
+        pid_to_i32(self.inner.pid)
+    }
+}
+
+/// Event for a tracked exec once the child process has spawned and received its PID.
+pub struct ExecStartEvent<'a> {
+    inner: &'a ffi::qcontrol_exec_start_event_t,
+}
+
+impl<'a> ExecStartEvent<'a> {
+    /// Create from raw FFI pointer.
+    ///
+    /// # Safety
+    /// The pointer must be valid for the lifetime 'a.
+    #[doc(hidden)]
+    pub unsafe fn from_raw(ptr: *mut ffi::qcontrol_exec_start_event_t) -> Self {
+        Self { inner: &*ptr }
+    }
+
+    /// Get the spawned child process ID.
+    pub fn pid(&self) -> i32 {
+        pid_to_i32(self.inner.pid)
     }
 }
 
@@ -265,12 +292,6 @@ impl<'a> ExitEvent<'a> {
     pub fn exited_normally(&self) -> bool {
         self.inner.exit_signal == 0
     }
-}
-
-// `pid_t` is 32-bit or 64-bit depending on platform; widen to i128 before the checked i32 conversion and saturate by sign.
-fn pid_to_i32(pid: ffi::pid_t) -> i32 {
-    let pid = i128::from(pid);
-    i32::try_from(pid).unwrap_or(if pid < 0 { i32::MIN } else { i32::MAX })
 }
 
 /// Iterator over argv/envp arrays.
